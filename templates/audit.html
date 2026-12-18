@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}Audit log · SmartAttend{% endblock %}{% block page_heading %}Audit log{% endblock %}
+{% block content %}
+<div class="section-heading"><div><h3>Who did what, and when</h3><p class="muted">Attendance saves and edits, QR sessions, leave decisions, exports, alerts and logins created. Latest 300 entries.</p></div>
+<form method="GET" class="inline-form"><select name="action" aria-label="Filter by action"><option value="">All actions</option>{% for a in actions %}<option value="{{ a }}" {% if a==action %}selected{% endif %}>{{ a }}</option>{% endfor %}</select><button class="btn secondary" type="submit">Filter</button></form></div>
+<div class="table-card"><div class="table-wrap"><table><thead><tr><th>When</th><th>User</th><th>Action</th><th>Details</th></tr></thead><tbody>
+{% for l in logs %}<tr><td>{{ l.created_at|dt }}</td><td class="name-cell">{{ l.user_name or '—' }}</td><td><code>{{ l.action }}</code></td><td class="advice">{{ l.details }}</td></tr>{% else %}<tr><td colspan="4" class="empty">Nothing logged yet.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

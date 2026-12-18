@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Login · SmartAttend{% endblock %}
+{% block auth_content %}
+<div class="login-page">
+  <div class="login-art"><div class="art-content"><div class="brand-mark large">SA</div><h1>Attendance, made<br>simple and smart.</h1><p>A clear view of every class, every student, every day.</p><div class="art-stat"><b>Smart</b><span>· Secure · Organized</span></div></div></div>
+  <div class="login-panel"><div class="login-box"><span class="eyebrow">WELCOME BACK</span><h2>Sign in to your account</h2><p class="muted">Enter your account details to continue.</p>
+    <form method="POST"><label>Email address</label><input type="email" name="email" placeholder="admin@example.com" required>
+    <label>Password</label><input type="password" name="password" placeholder="Enter your password" required>
+    <button class="btn primary full" type="submit">Sign in <span>→</span></button></form>
+    <div class="login-note">Your attendance workspace, all in one place.</div></div></div>
+</div>
+{% endblock %}

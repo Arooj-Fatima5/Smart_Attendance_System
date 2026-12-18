@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% block title %}Mark attendance · SmartAttend{% endblock %}
+{% block auth_content %}
+<div class="scan-page"><div class="scan-card">
+<div class="brand-mark large">SA</div>
+{% if not ok %}
+<h2>Can't mark attendance</h2><p class="muted">{{ message }}</p><a class="btn secondary full" href="{{ url_for('dashboard') }}">Back to my attendance</a>
+{% else %}
+<h2>{{ q.class_name }} {{ q.section or '' }}</h2><p class="muted">Hello {{ student.full_name }}. Tap the button to mark your attendance.{% if q.radius_m %} Your location will be checked.{% endif %}</p>
+{% if already %}<div class="alert success">Already marked: {{ already }}.</div>{% else %}
+<button id="markBtn" class="btn primary full" type="button">Mark me present</button>{% endif %}
+<div id="scanMsg" class="alert" hidden></div>
+<a class="btn secondary full" href="{{ url_for('dashboard') }}">My attendance</a>
+<script>
+(function(){var b=document.getElementById('markBtn');if(!b)return;var NEED_GEO={{ 'true' if q.radius_m else 'false' }};
+var m=document.getElementById('scanMsg');function show(t,ok){m.hidden=false;m.className='alert '+(ok?'success':'danger');m.textContent=t}
+var dev;try{dev=localStorage.getItem('sa-device');if(!dev){dev=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():String(Math.random()).slice(2)+Date.now();localStorage.setItem('sa-device',dev)}}catch(e){dev=''}
+function send(p){fetch(location.pathname,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({device_id:dev},p||{}))})
+ .then(function(r){return r.json()}).then(function(d){show(d.message,d.ok);if(d.ok)b.hidden=true}).catch(function(){show('Network problem. Try again.',false)}).finally(function(){b.disabled=false})}
+b.addEventListener('click',function(){b.disabled=true;
+ if(!NEED_GEO){send();return}
+ if(!navigator.geolocation){show('Your browser cannot share location.',false);b.disabled=false;return}
+ navigator.geolocation.getCurrentPosition(function(p){send({lat:p.coords.latitude,lng:p.coords.longitude,accuracy:p.coords.accuracy})},
+  function(){show('Location is required. Allow location access (the page needs https) and try again.',false);b.disabled=false},{enableHighAccuracy:true,timeout:15000})})})();
+</script>
+{% endif %}
+</div></div>
+{% endblock %}

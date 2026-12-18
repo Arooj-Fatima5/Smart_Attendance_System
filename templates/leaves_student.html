@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}My leaves · SmartAttend{% endblock %}{% block page_heading %}My leave requests{% endblock %}
+{% block content %}
+{% if not student %}<div class="table-card"><div class="empty pad">Your account is not linked to a student record yet.</div></div>{% else %}
+<div class="section-heading"><div><h3>Request a leave</h3><p class="muted">Approved leave turns your absences in that period into Excused days, so they do not lower your percentage.</p></div></div>
+<div class="form-card"><form method="POST" class="form-grid">
+<div><label for="from_date">From</label><input id="from_date" type="date" name="from_date" min="{{ today }}" required></div>
+<div><label for="to_date">To</label><input id="to_date" type="date" name="to_date" min="{{ today }}" required></div>
+<div style="grid-column:1/-1"><label for="reason">Reason</label><input id="reason" name="reason" maxlength="255" required placeholder="e.g. Medical appointment"></div>
+<div class="form-action"><button class="btn primary" type="submit">Send request</button></div></form></div>
+<div class="table-card"><div class="table-title"><h3>Your requests</h3></div><div class="table-wrap"><table><thead><tr><th>From</th><th>To</th><th>Reason</th><th>Status</th><th>Reviewed by</th></tr></thead><tbody>
+{% for l in leaves %}<tr><td>{{ l.from_date|d }}</td><td>{{ l.to_date|d }}</td><td class="advice">{{ l.reason }}</td><td><span class="status {{ {'Pending':'warning','Approved':'good','Rejected':'critical'}[l.status] }}">{{ l.status }}</span></td><td>{{ l.reviewer or '—' }}</td></tr>{% else %}<tr><td colspan="5" class="empty">No leave requests yet.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endif %}{% endblock %}

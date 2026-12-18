@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Smart Attendance{% endblock %}</title>
+  <script>try{var t=localStorage.getItem('sa-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+{% if session.get('user_id') and not bare %}
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark">SA</div><div><b>SmartAttend</b><small>Management Portal</small></div></div>
+    <div class="nav-label">MAIN MENU</div>
+    {% set role = session.get('role') %}
+    {% macro link(ep, icon, text) %}<a class="nav-link {% if request.endpoint==ep %}active{% endif %}" href="{{ url_for(ep) }}">{{ icon }} <span>{{ text }}</span></a>{% endmacro %}
+    {% if role == 'student' %}
+    {{ link('my_attendance','▦','My Attendance') }}
+    {% else %}
+    {{ link('dashboard','▦','Dashboard') }}
+    {% if role == 'admin' %}
+    {{ link('students','♙','Students') }}
+    {{ link('teachers','♧','Teachers') }}
+    {{ link('courses','▤','Courses') }}
+    {{ link('classes','▣','Classes') }}
+    {{ link('enrollments','⇄','Enrollments') }}
+    {% endif %}
+    {{ link('attendance','✓','Mark Attendance') }}
+    {{ link('reports','▥','Reports') }}
+    {{ link('alerts','◔','Alerts') }}
+    {{ link('api_docs','⌘','REST API Guide') }}
+    {% endif %}
+    <div class="sidebar-bottom"><div class="user-mini"><div class="avatar">{{ session.get('name','U')[0]|upper }}</div><div><b>{{ session.get('name') }}</b><small>{{ session.get('role')|title }}</small></div></div><div class="side-links"><a class="logout" href="{{ url_for('change_password') }}">⚿ Password</a><a class="logout" href="{{ url_for('logout') }}">↪ Sign out</a></div></div>
+  </aside>
+  <main class="main-area">
+    <header class="topbar"><div><span class="eyebrow">SMART ATTENDANCE SYSTEM</span><h2>{% block page_heading %}Dashboard{% endblock %}</h2></div><div class="top-right"><button type="button" class="theme-btn" id="themeToggle" aria-label="Switch light or dark theme" title="Switch theme">◐</button><div class="top-user"><span class="online-dot"></span>{{ session.get('name') }}</div></div></header>
+    <section class="content">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}{% for category, message in messages %}<div class="alert {{ category }}">{{ message }}</div>{% endfor %}{% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </section>
+    <footer>Smart Attendance System · Software Engineering PBL</footer>
+  </main>
+</div>
+{% else %}
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}<div class="login-alerts">{% for category, message in messages %}<div class="alert {{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+{% endwith %}
+{% block auth_content %}{% endblock %}
+{% endif %}
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body></html>

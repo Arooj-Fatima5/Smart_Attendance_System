@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Students · SmartAttend{% endblock %}
+{% block page_heading %}Students{% endblock %}
+{% block content %}
+<div class="section-heading"><div><h3>Student directory</h3><p class="muted">Add and view student records.</p></div></div>
+<div class="form-card"><h3>Add a student</h3><form method="POST" class="form-grid">
+<div><label>Registration number *</label><input name="registration_no" required placeholder="e.g. FA24-BCS-001"></div>
+<div><label>Full name *</label><input name="full_name" required placeholder="Student full name"></div>
+<div><label>Email</label><input type="email" name="email" placeholder="student@example.com"></div>
+<div><label>Department</label><input name="department" placeholder="Computer Science"></div>
+<div><label>Semester</label><input type="number" name="semester" min="1" max="12" placeholder="e.g. 3"></div>
+<div><label>Parent / guardian name</label><input name="parent_name" placeholder="Optional"></div>
+<div><label>Parent phone (WhatsApp)</label><input name="parent_phone" placeholder="e.g. 0300 1234567"></div>
+<div><label>Parent email</label><input type="email" name="parent_email" placeholder="Optional"></div>
+<div class="form-action"><button class="btn primary" type="submit">＋ Add student</button></div>
+</form></div>
+<div class="table-card"><div class="table-title"><h3>All students</h3><span class="count">{{ students|length }} records</span></div><div class="table-wrap"><table><thead><tr><th>Registration No.</th><th>Student name</th><th>Email</th><th>Department</th><th>Semester</th><th>Parent contact</th><th>Student login</th><th>Action</th></tr></thead><tbody>
+{% for s in students %}<tr><td>{{ s.registration_no }}</td><td class="name-cell">{{ s.full_name }}</td><td>{{ s.email or '—' }}</td><td>{{ s.department or '—' }}</td><td>{{ s.semester or '—' }}</td>
+<td><details class="mini"><summary>{{ (s.parent_phone or s.parent_email) or 'Add' }}</summary><form method="POST" action="{{ url_for('update_parent', student_id=s.student_id) }}" class="mini-form"><input name="parent_name" placeholder="Name" value="{{ s.parent_name or '' }}"><input name="parent_phone" placeholder="Phone" value="{{ s.parent_phone or '' }}"><input type="email" name="parent_email" placeholder="Email" value="{{ s.parent_email or '' }}"><button class="btn secondary sm" type="submit">Save</button></form></details></td>
+<td>{% if s.user_id %}<span class="status good">Active</span>{% elif not s.email %}<span class="muted">Add email first</span>{% else %}<form method="POST" action="{{ url_for('create_account') }}" class="row-actions"><input type="hidden" name="kind" value="student"><input type="hidden" name="record_id" value="{{ s.student_id }}"><input type="password" name="password" minlength="8" placeholder="Password (8+)" aria-label="Password for {{ s.full_name }}" required class="mini-input"><button class="btn secondary sm" type="submit">Create</button></form>{% endif %}</td>
+<td>
+    <form method="POST" action="{{ url_for('delete_student', student_id=s.student_id) }}">
+        <button type="submit" class="btn danger">Delete</button>
+    </form>
+</td>
+</tr>
+{% else %}<tr><td colspan="8" class="empty">No students added yet.</td> </tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

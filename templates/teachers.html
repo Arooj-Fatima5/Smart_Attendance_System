@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Teachers · SmartAttend{% endblock %}{% block page_heading %}Teachers{% endblock %}
+{% block content %}
+<div class="section-heading"><div><h3>Teacher directory</h3><p class="muted">Manage teaching staff information.</p></div></div>
+<div class="form-card"><h3>Add a teacher</h3><form method="POST" class="form-grid">
+<div><label>Employee number *</label><input name="employee_no" required placeholder="e.g. T-001"></div><div><label>Full name *</label><input name="full_name" required placeholder="Teacher full name"></div><div><label>Email</label><input type="email" name="email"></div><div><label>Department</label><input name="department" placeholder="Computer Science"></div><div class="form-action"><button class="btn primary">＋ Add teacher</button></div>
+</form></div>
+<div class="table-card"><div class="table-wrap"><table><thead><tr><th>Employee No.</th><th>Name</th><th>Email</th><th>Department</th><th>Teacher login</th></tr></thead><tbody>{% for t in teachers %}<tr><td>{{ t.employee_no }}</td><td class="name-cell">{{ t.full_name }}</td><td>{{ t.email or '—' }}</td><td>{{ t.department or '—' }}</td>
+<td>{% if t.user_id %}<span class="status good">Active</span>{% elif not t.email %}<span class="muted">Add email first</span>{% else %}<form method="POST" action="{{ url_for('create_account') }}" class="row-actions"><input type="hidden" name="kind" value="teacher"><input type="hidden" name="record_id" value="{{ t.teacher_id }}"><input type="password" name="password" minlength="8" placeholder="Password (8+)" aria-label="Password for {{ t.full_name }}" required class="mini-input"><button class="btn secondary sm" type="submit">Create</button></form>{% endif %}</td></tr>{% else %}<tr><td colspan="5" class="empty">No teachers added yet.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

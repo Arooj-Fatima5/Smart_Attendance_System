@@ -1,0 +1,38 @@
+{% extends "base.html" %}{% block title %}QR attendance · SmartAttend{% endblock %}{% block page_heading %}QR attendance{% endblock %}
+{% block content %}
+<div class="section-heading"><div><h3>{{ q.class_name }} {{ q.section or '' }}</h3><p class="muted">Show this screen to the class. The code refreshes every {{ window }} seconds.{% if q.radius_m %} Scans must be within {{ q.radius_m }} m of this room.{% endif %}</p></div>
+<form method="POST" action="{{ url_for('qr_end', qr_id=q.qr_id) }}"><button class="btn secondary" type="submit">End session</button></form></div>
+<div class="qr-grid">
+  <div class="chart-card qr-card">
+    <div id="qrBox" class="qr-box" aria-label="QR code for attendance"></div>
+    <div class="qr-timer"><div class="meter"><i id="qrBar" class="good" style="width:100%"></i></div><span id="qrLeft" class="muted">—</span></div>
+    <div id="qrClosed" class="alert warning" {% if active %}hidden{% endif %}>This session has ended or expired.</div>
+    <label for="baseUrl" class="qr-label">Phone-reachable address (laptop and phones on the same WiFi)</label>
+    <input id="baseUrl" type="text" value="{{ base_url }}">
+    <p class="muted qr-url" id="qrUrl"></p>
+  </div>
+  <div class="chart-card">
+    <div class="chart-head"><h3>Live scans</h3><p class="muted"><span id="cScanned">0</span> of <span id="cEnrolled">0</span> scanned · <span id="cFlag">0</span> flagged</p></div>
+    <div class="table-wrap"><table><thead><tr><th>Student</th><th>Time</th><th>Status</th><th>Check</th></tr></thead><tbody id="scanRows"><tr><td colspan="4" class="empty">Waiting for the first scan…</td></tr></tbody></table></div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+(function(){
+var QR_ID={{ q.qr_id }}, box=document.getElementById('qrBox'), base=document.getElementById('baseUrl'), qrObj=null, path=null, left=0, WINDOW={{ window }};
+function esc(s){var d=document.createElement('div');d.textContent=s==null?'':s;return d.innerHTML}
+function draw(){ if(!path)return; var url=base.value.replace(/\/$/,'')+path; document.getElementById('qrUrl').textContent=url;
+  box.innerHTML=''; if(window.QRCode){qrObj=new QRCode(box,{text:url,width:240,height:240,correctLevel:QRCode.CorrectLevel.M})}else{box.textContent='QR library could not load (needs internet). Share the link below instead.'} }
+function tick(){ fetch('/qr/'+QR_ID+'/token',{credentials:'same-origin'}).then(function(r){return r.json()}).then(function(d){
+  if(!d.active){box.innerHTML='';document.getElementById('qrClosed').hidden=false;document.getElementById('qrLeft').textContent='Session closed';return}
+  if(d.path!==path){path=d.path;draw()} left=d.seconds_left; setTimeout(tick,Math.max(2,left)*1000)}).catch(function(){setTimeout(tick,5000)})}
+setInterval(function(){ if(left>0){left--;document.getElementById('qrBar').style.width=(100*left/WINDOW)+'%';document.getElementById('qrLeft').textContent='Next code in '+left+'s'}},1000);
+base.addEventListener('input',draw);
+function poll(){ fetch('/qr/'+QR_ID+'/status',{credentials:'same-origin'}).then(function(r){return r.json()}).then(function(d){
+  document.getElementById('cScanned').textContent=d.scanned;document.getElementById('cEnrolled').textContent=d.enrolled;document.getElementById('cFlag').textContent=d.flagged;
+  var rows=d.scans.map(function(s){return '<tr><td class="name-cell">'+esc(s.name)+'<small class="sub">'+esc(s.reg)+'</small></td><td>'+esc(s.time)+'</td><td><span class="status '+(s.status==='Late'?'warning':'good')+'">'+esc(s.status)+'</span></td><td>'+(s.flag?'<span class="status critical">⚠ '+esc(s.flag)+'</span>':(s.distance!=null?esc(s.distance)+' m':'OK'))+'</td></tr>'}).join('');
+  document.getElementById('scanRows').innerHTML=rows||'<tr><td colspan="4" class="empty">Waiting for the first scan…</td></tr>'}).catch(function(){}); }
+tick();poll();setInterval(poll,4000);
+})();
+</script>
+{% endblock %}

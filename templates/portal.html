@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block title %}{{ 'My attendance' if is_self else 'Student calendar' }} · SmartAttend{% endblock %}{% block page_heading %}{{ 'My attendance' if is_self else 'Student attendance' }}{% endblock %}
+{% block content %}
+{% if not student %}<div class="table-card"><div class="empty pad">Your account is not linked to a student record yet.</div></div>
+{% else %}
+<div class="section-heading"><div><h3>{{ student.full_name }}</h3><p class="muted">{{ student.registration_no }}{% if student.department %} · {{ student.department }}{% endif %}</p></div>
+<div class="head-actions">{% if is_self %}<a class="btn primary" href="{{ url_for('my_leaves') }}">Request leave{% if pending %} ({{ pending }} pending){% endif %}</a>{% else %}<a class="btn secondary" href="{{ url_for('reports') }}">← Back to reports</a>{% endif %}</div></div>
+<div class="table-card"><div class="table-title"><h3>By class</h3><span class="count">Target {{ target }}%</span></div><div class="table-wrap"><table><thead><tr><th>Class</th><th>Sessions</th><th>Present</th><th>Late</th><th>Absent</th><th>Excused</th><th>Attendance</th><th>Status</th><th>Smart advice</th></tr></thead><tbody>
+{% for r in rows %}<tr><td class="name-cell">{{ r.class_name }}</td><td>{{ r.total }}</td><td>{{ r.present }}</td><td>{{ r.late }}</td><td>{{ r.absent }}</td><td>{{ r.excused }}</td><td><div class="meter-row"><b>{{ r.percentage or 0 }}%</b><div class="meter"><i class="{{ r.level }}" style="width:{{ r.percentage or 0 }}%"></i></div></div></td><td><span class="status {{ r.level }}">{{ r.label }}</span></td><td class="advice">{{ r.advice }}</td></tr>{% else %}<tr><td colspan="9" class="empty">Not enrolled in any class yet.</td></tr>{% endfor %}</tbody></table></div></div>
+<div class="charts-grid">
+  <div class="chart-card"><div class="cal-head"><a class="cal-nav" href="?month={{ cal.prev }}" aria-label="Previous month">‹</a><h3>{{ cal.title }}</h3><a class="cal-nav" href="?month={{ cal.next }}" aria-label="Next month">›</a></div>
+    <div class="cal"><div class="cal-dow">{% for n in ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'] %}<span>{{ n }}</span>{% endfor %}</div>
+    {% for week in cal.weeks %}<div class="cal-week">{% for c in week %}{% if c %}<div class="cal-day {{ (c.status or 'none')|lower }}{% if c.today %} today{% endif %}" title="{{ c.status or 'No record' }}">{{ c.day }}</div>{% else %}<div class="cal-day blank"></div>{% endif %}{% endfor %}</div>{% endfor %}</div>
+    <ul class="legend cal-legend"><li><i class="k-present"></i>Present <b>{{ cal.counts.Present }}</b></li><li><i class="k-late"></i>Late <b>{{ cal.counts.Late }}</b></li><li><i class="k-absent"></i>Absent <b>{{ cal.counts.Absent }}</b></li><li><i class="k-excused"></i>Excused <b>{{ cal.counts.Excused }}</b></li></ul></div>
+  <div class="chart-card"><div class="chart-head"><h3>Recent absences</h3><p class="muted">Latest first</p></div>
+    {% if absent_dates %}<ul class="plain-list">{% for a in absent_dates %}<li><span>{{ a.d|d }}</span><b>{{ a.class_name }}</b></li>{% endfor %}</ul>{% else %}<p class="muted chart-empty">No absences recorded. Great work!</p>{% endif %}</div>
+</div>
+{% endif %}{% endblock %}

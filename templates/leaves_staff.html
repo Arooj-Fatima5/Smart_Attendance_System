@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}Leave requests · SmartAttend{% endblock %}{% block page_heading %}Leave requests{% endblock %}
+{% block content %}
+<div class="section-heading"><div><h3>Student leave requests</h3><p class="muted">Approving a leave marks absences inside that period as Excused. Later attendance entries on those dates are Excused automatically.</p></div><span class="count">{{ pending }} pending</span></div>
+<div class="table-card"><div class="table-wrap"><table><thead><tr><th>Student</th><th>From</th><th>To</th><th>Reason</th><th>Status</th><th>Action</th></tr></thead><tbody>
+{% for i in items %}<tr><td class="name-cell">{{ i.full_name }}<small class="sub">{{ i.registration_no }}</small></td><td>{{ i.from_date|d }}</td><td>{{ i.to_date|d }}</td><td class="advice">{{ i.reason }}</td>
+<td><span class="status {{ {'Pending':'warning','Approved':'good','Rejected':'critical'}[i.status] }}">{{ i.status }}</span>{% if i.reviewer %}<small class="sub">by {{ i.reviewer }}</small>{% endif %}</td>
+<td>{% if i.status == 'Pending' %}<form method="POST" action="{{ url_for('leave_decide', leave_id=i.leave_id) }}" class="row-actions"><button class="btn primary sm" name="action" value="approve">Approve</button><button class="btn secondary sm" name="action" value="reject">Reject</button></form>{% else %}—{% endif %}</td></tr>{% else %}<tr><td colspan="6" class="empty">No leave requests yet.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

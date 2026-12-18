@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% block title %}Attendance · SmartAttend{% endblock %}{% block page_heading %}Mark attendance{% endblock %}
+{% block content %}<div class="section-heading"><div><h3>Daily attendance</h3><p class="muted">Choose a class and date, then record each enrolled student's status. Existing entries load automatically.</p></div></div>
+<div class="form-card"><form method="GET" class="inline-form"><div class="field-grow"><label for="class_id">Select class</label><select id="class_id" name="class_id" required><option value="">Choose a class</option>{% for c in classes %}<option value="{{ c.class_id }}" {% if selected_class==c.class_id %}selected{% endif %}>{{ c.class_name }} {{ c.section or '' }}</option>{% endfor %}</select></div><div><label for="date">Date</label><input id="date" type="date" name="date" value="{{ chosen_date }}" required></div><button class="btn primary" type="submit">Load students</button></form></div>
+{% if selected_class %}
+<div class="table-card"><div class="table-title"><h3>Student attendance · {{ chosen_date|d }}</h3><span class="count">{{ roster|length }} students</span></div>
+{% if roster %}<form method="POST"><input type="hidden" name="class_id" value="{{ selected_class }}"><input type="hidden" name="attendance_date" value="{{ chosen_date }}">
+<div class="table-wrap"><table><thead><tr><th>Registration No.</th><th>Student</th><th>Attendance status</th></tr></thead><tbody>{% for s in roster %}{% set cur = s.current_status or ('Excused' if s.on_leave else 'Present') %}<tr><td>{{ s.registration_no }}</td><td class="name-cell">{{ s.full_name }}{% if s.on_leave %}<small class="sub">On approved leave</small>{% endif %}</td><td><select name="status_{{ s.enrollment_id }}" class="status-select" aria-label="Status for {{ s.full_name }}">{% for o in ['Present','Absent','Late','Excused'] %}<option value="{{ o }}" {% if cur==o %}selected{% endif %}>{{ o }}</option>{% endfor %}</select></td></tr>{% endfor %}</tbody></table></div><div class="table-actions"><button class="btn primary" type="submit">Save attendance</button></div></form>{% else %}<div class="empty pad">No students enrolled in this class yet. Add students through Enrollments first.</div>{% endif %}</div>
+{% if roster %}
+<div class="form-card"><div class="section-heading tight"><div><h3>QR attendance</h3><p class="muted">Students scan a code that changes every 30 seconds, so a photo of it cannot be shared. Students must be signed in on their phone.</p></div></div>
+<form method="POST" action="{{ url_for('qr_start') }}" class="form-grid" id="qrForm"><input type="hidden" name="class_id" value="{{ selected_class }}"><input type="hidden" name="lat" id="qrLat"><input type="hidden" name="lng" id="qrLng">
+<div><label for="qd">Session open for (minutes)</label><input id="qd" type="number" name="duration" min="1" max="180" value="15"></div>
+<div><label for="ql">Mark Late after (minutes)</label><input id="ql" type="number" name="late_after" min="0" max="120" value="10"></div>
+<div class="check-row"><label class="check"><input type="checkbox" name="use_geo" value="1" id="qrGeo"> Only accept scans near this room</label></div>
+<div><label for="qrr">Allowed distance (metres)</label><input id="qrr" type="number" name="radius" min="20" max="1000" value="100"></div>
+<div class="form-action"><button class="btn primary" type="submit" id="qrBtn">Start QR session</button></div>
+<p class="muted" id="qrMsg" style="grid-column:1/-1;margin:0"></p></form></div>
+{% endif %}{% endif %}
+<script>
+(function(){var f=document.getElementById('qrForm');if(!f)return;
+f.addEventListener('submit',function(e){var g=document.getElementById('qrGeo');if(!g||!g.checked||document.getElementById('qrLat').value)return;
+e.preventDefault();var m=document.getElementById('qrMsg');m.textContent='Reading your location…';
+if(!navigator.geolocation){m.textContent='This browser cannot read location. Untick the option.';return}
+navigator.geolocation.getCurrentPosition(function(p){document.getElementById('qrLat').value=p.coords.latitude;document.getElementById('qrLng').value=p.coords.longitude;f.submit()},
+function(){m.textContent='Location was blocked. Allow it for this site (needs https or localhost), or untick the option.'},{enableHighAccuracy:true,timeout:15000})});})();
+</script>
+{% endblock %}

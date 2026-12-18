@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}REST API Guide · SmartAttend{% endblock %}
+{% block page_heading %}REST API Guide{% endblock %}
+{% block content %}
+<div class="welcome-row"><div><h3>Connect and exchange data</h3><p class="muted">The REST API lets other approved apps communicate with Smart Attendance.</p></div><span class="date-chip">JSON · HTTP</span></div>
+<div class="table-card" style="padding:22px;margin-bottom:18px">
+  <h3>API status</h3><p class="muted">Open <code>/api/health</code> to check whether the app and database are available.</p>
+  <p><b>Authentication:</b> Log in to the web app first. Protected API requests use the same secure session.</p>
+</div>
+<div class="table-card"><div class="table-wrap"><table><thead><tr><th>Method</th><th>Endpoint</th><th>Purpose</th><th>Access</th></tr></thead><tbody>
+<tr><td><span class="status present">GET</span></td><td><code>/api/health</code></td><td>Check app/database status</td><td>Public status only</td></tr>
+<tr><td><span class="status present">GET</span></td><td><code>/api/overview</code></td><td>Dashboard summary numbers</td><td>Login required</td></tr>
+<tr><td><span class="status present">GET</span></td><td><code>/api/students</code></td><td>Get student records</td><td>Login required</td></tr>
+<tr><td><span class="status absent">POST</span></td><td><code>/api/students</code></td><td>Add a student</td><td>Admin only</td></tr>
+<tr><td><span class="status present">GET</span></td><td><code>/api/attendance</code></td><td>Get attendance; optional <code>?class_id=1&amp;date=YYYY-MM-DD</code></td><td>Login required</td></tr>
+<tr><td><span class="status absent">POST</span></td><td><code>/api/attendance</code></td><td>Save attendance records</td><td>Admin/Teacher role</td></tr>
+<tr><td><span class="status present">GET</span></td><td><code>/api/reports</code></td><td>Attendance totals and percentages</td><td>Login required</td></tr>
+</tbody></table></div></div>
+<div class="section-heading"><div><h3>Example JSON request</h3><p class="muted">For POST /api/students, send this JSON body after logging in as admin.</p></div></div>
+<div class="table-card" style="padding:20px"><pre style="white-space:pre-wrap;overflow-wrap:anywhere">{
+  "registration_no": "STU-001",
+  "full_name": "Ali Khan",
+  "email": "ali@example.com",
+  "department": "Computer Science",
+  "semester": 3
+}</pre><p class="muted">The API returns JSON with <code>success</code>, a message or error, and the requested data.</p></div>
+<div class="alert warning">This is a local educational API. Keep your login session private. Before public deployment, add HTTPS, CSRF protection for cookie-based POST requests, rate limiting, stricter role permissions, and production configuration.</div>
+{% endblock %}

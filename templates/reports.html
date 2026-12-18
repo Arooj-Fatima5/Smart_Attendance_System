@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block title %}Reports · SmartAttend{% endblock %}{% block page_heading %}Attendance reports{% endblock %}
+{% block content %}
+<div class="section-heading"><div><h3>Student attendance summary</h3><p class="muted">Target is {{ target }}%. Below {{ critical }}% is Critical. Excused days are not counted against students.</p></div>
+<div class="head-actions"><a class="btn secondary" href="{{ url_for('export_reports', **export_args) }}">Excel</a><a class="btn secondary" href="{{ url_for('export_reports_pdf', **export_args) }}">PDF</a><button class="btn secondary" onclick="window.print()">Print</button></div></div>
+<div class="form-card filter-card"><form method="GET" class="filter-form">
+  <div><label for="f_class">Class</label><select id="f_class" name="class_id"><option value="">All classes</option>{% for c in classes %}<option value="{{ c.class_id }}" {% if class_id==c.class_id %}selected{% endif %}>{{ c.class_name }} {{ c.section or '' }}</option>{% endfor %}</select></div>
+  <div><label for="f_from">From date</label><input id="f_from" type="date" name="from" value="{{ d_from }}"></div>
+  <div><label for="f_to">To date</label><input id="f_to" type="date" name="to" value="{{ d_to }}"></div>
+  <div class="filter-actions"><button class="btn primary" type="submit">Apply</button><a class="btn secondary" href="{{ url_for('reports') }}">Reset</a></div>
+</form></div>
+<div class="stats-grid three">
+  <div class="stat-card"><div class="stat-icon green">✓</div><span>On track</span><strong>{{ summary.good }}</strong><small>At or above {{ target }}%</small></div>
+  <div class="stat-card"><div class="stat-icon orange">!</div><span>Warning</span><strong>{{ summary.warning }}</strong><small>{{ critical }}% to {{ target }}%</small></div>
+  <div class="stat-card"><div class="stat-icon red">✕</div><span>Critical</span><strong>{{ summary.critical }}</strong><small>Below {{ critical }}%</small></div>
+</div>
+<div class="toolbar"><input type="search" id="reportSearch" placeholder="Search student, registration no. or class…" aria-label="Search reports"></div>
+<div class="table-card"><div class="table-wrap"><table id="reportTable"><thead><tr><th>Student</th><th>Reg. No.</th><th>Class</th><th>Sessions</th><th>Present</th><th>Late</th><th>Excused</th><th>Attendance</th><th>Status</th><th>Smart advice</th><th></th></tr></thead><tbody>{% for r in reports %}<tr><td class="name-cell">{{ r.full_name }}</td><td>{{ r.registration_no }}</td><td>{{ r.class_name }}</td><td>{{ r.total }}</td><td>{{ r.present }}</td><td>{{ r.late }}</td><td>{{ r.excused }}</td>
+<td><div class="meter-row"><b>{{ r.percentage or 0 }}%</b><div class="meter"><i class="{{ r.level }}" style="width:{{ r.percentage or 0 }}%"></i></div></div></td>
+<td><span class="status {{ r.level }}">{{ r.label }}</span></td><td class="advice">{{ r.advice }}</td><td><a class="text-link" href="{{ url_for('student_calendar', student_id=r.student_id) }}">Calendar</a></td></tr>{% else %}<tr><td colspan="11" class="empty">No report data yet. Enroll students and mark attendance first.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}
