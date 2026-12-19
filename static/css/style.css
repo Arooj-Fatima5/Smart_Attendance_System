@@ -128,6 +128,8 @@ pre{color:var(--text);margin:0}
 .btn.primary:hover{background:#ffd75e}
 .btn.secondary{background:var(--panel-2);color:var(--ink);border:1px solid var(--line)}
 .btn.secondary:hover{border-color:var(--accent);color:var(--accent-text)}
+.btn.danger{background:#f8717118;color:var(--bad);border:1px solid #f8717140}
+.btn.danger:hover{background:#f871712e;border-color:var(--bad)}
 .btn.full{width:100%;padding:15px;margin-top:8px}
 
 /* ---------- Alerts ---------- */
@@ -287,7 +289,9 @@ small.sub{display:block;color:var(--muted);font-size:11px;font-weight:400;margin
   .app-shell{display:block}
   .sidebar{position:static;height:auto;width:100%;padding:14px;display:block;border-right:0;border-bottom:1px solid var(--line)}
   .brand{padding:0 8px 12px}
-  .nav-label,.sidebar-bottom{display:none}
+  .nav-label,.user-mini{display:none}
+  .sidebar-bottom{margin-top:10px;padding:10px 6px 0;border-top:1px solid var(--line)}
+  .side-links{flex-wrap:wrap;gap:14px}
   .sidebar .nav-link{display:inline-flex;padding:9px 12px;font-size:12px}
   .topbar{height:auto;padding:18px 20px}
   .content{padding:6px 16px 20px}

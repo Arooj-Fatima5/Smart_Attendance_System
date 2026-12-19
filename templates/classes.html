@@ -3,8 +3,8 @@
 <div class="form-card"><h3>Create a class</h3><form method="POST" class="form-grid"><div><label>Class name *</label><input name="class_name" required placeholder="BSCS - Semester 3"></div><div><label>Section</label><input name="section" placeholder="A"></div><div><label>Academic year</label><input name="academic_year" placeholder="2026-27"></div><div><label>Course *</label><select name="course_id" required><option value="">Select course</option>{% for c in courses %}<option value="{{ c.course_id }}">{{ c.course_code }} - {{ c.course_name }}</option>{% endfor %}</select></div><div><label>Teacher *</label><select name="teacher_id" required><option value="">Select teacher</option>{% for t in teachers %}<option value="{{ t.teacher_id }}">{{ t.full_name }}</option>{% endfor %}</select></div><div class="form-action"><button class="btn primary">＋ Create class</button></div></form></div>
 <div class="table-card"><div class="table-wrap"><table><thead><tr><th>Class</th><th>Section</th><th>Course</th><th>Teacher</th><th>Year</th><th>Action</th></tr></thead><tbody>{% for c in classes %}<tr><td class="name-cell">{{ c.class_name }}</td><td>{{ c.section or '—' }}</td><td>{{ c.course_name }}</td><td>{{ c.teacher_name }}</td><td>{{ c.academic_year or '—' }}</td>
 <td>
-    <form method="POST" action="{{ url_for('edit_class', class_id=c.class_id) }}">
-        <input name="section" value="{{ c.section or '' }}" placeholder="Section">
+    <form method="POST" action="{{ url_for('edit_class', class_id=c.class_id) }}" class="row-actions">
+        <input name="section" value="{{ c.section or '' }}" placeholder="Section" class="mini-input" style="width:90px">
         <button type="submit" class="btn secondary sm">Update</button>
     </form>
 </td>

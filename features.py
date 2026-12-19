@@ -252,7 +252,7 @@ def fetch_report_rows(cur, class_id=None, student_id=None, d_from=None, d_to=Non
         absent, excused = int(r["n_absent"]), int(r["n_excused"])
         attended = present + (late if LATE_COUNTS_AS_PRESENT else 0)
         total = present + late + absent
-        r.update(present=attended, late=late, absent=absent, excused=excused, total=total,
+        r.update(present=present, attended=attended, late=late, absent=absent, excused=excused, total=total,
                  percentage=round(100 * attended / total, 1) if total else None)
         r.update(attendance_insight(attended, total))
     return rows

@@ -13,7 +13,7 @@
   <div class="chart-card"><div class="chart-head"><h3>Last 7 days</h3><p class="muted">Attendance entries per day</p></div>
     <div class="bars">{% for w in week %}<div class="bar-col"><div class="bar-track" title="{{ w.present }} present, {{ w.late }} late, {{ w.absent }} absent"><div class="bar-stack" style="height:{{ w.pct }}%"><i class="seg-a" style="height:{{ w.a_pct }}%"></i><i class="seg-l" style="height:{{ w.l_pct }}%"></i><i class="seg-p" style="height:{{ w.p_pct }}%"></i></div></div><span>{{ w.label }}</span></div>{% endfor %}</div></div>
   <div class="chart-card"><div class="chart-head"><h3>Weekly mix</h3><p class="muted">Present vs late vs absent</p></div>
-    {% if donut.total %}<div class="donut-wrap"><div class="donut" style="background:conic-gradient(#4ade80 0 {{ donut.present }}%, #fbbf24 {{ donut.present }}% {{ donut.present + donut.late }}%, #f87171 {{ donut.present + donut.late }}% 100%)"><div class="donut-hole"><strong>{{ donut.rate }}%</strong><small>present</small></div></div>
+    {% if donut.total %}<div class="donut-wrap"><div class="donut" style="background:conic-gradient(#4ade80 0 {{ donut.present }}%, #fbbf24 {{ donut.present }}% {{ donut.present + donut.late }}%, #f87171 {{ donut.present + donut.late }}% 100%)"><div class="donut-hole"><strong>{{ donut.rate }}%</strong><small>{{ donut.label }}</small></div></div>
     <ul class="legend"><li><i style="background:#4ade80"></i>Present <b>{{ totals.Present }}</b></li><li><i style="background:#fbbf24"></i>Late <b>{{ totals.Late }}</b></li><li><i style="background:#f87171"></i>Absent <b>{{ totals.Absent }}</b></li></ul></div>
     {% else %}<p class="muted chart-empty">No attendance in the last 7 days yet.</p>{% endif %}</div>
 </div>

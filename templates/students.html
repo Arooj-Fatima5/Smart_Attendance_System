@@ -19,8 +19,8 @@
 <td><details class="mini"><summary>{{ (s.parent_phone or s.parent_email) or 'Add' }}</summary><form method="POST" action="{{ url_for('update_parent', student_id=s.student_id) }}" class="mini-form"><input name="parent_name" placeholder="Name" value="{{ s.parent_name or '' }}"><input name="parent_phone" placeholder="Phone" value="{{ s.parent_phone or '' }}"><input type="email" name="parent_email" placeholder="Email" value="{{ s.parent_email or '' }}"><button class="btn secondary sm" type="submit">Save</button></form></details></td>
 <td>{% if s.user_id %}<span class="status good">Active</span>{% elif not s.email %}<span class="muted">Add email first</span>{% else %}<form method="POST" action="{{ url_for('create_account') }}" class="row-actions"><input type="hidden" name="kind" value="student"><input type="hidden" name="record_id" value="{{ s.student_id }}"><input type="password" name="password" minlength="8" placeholder="Password (8+)" aria-label="Password for {{ s.full_name }}" required class="mini-input"><button class="btn secondary sm" type="submit">Create</button></form>{% endif %}</td>
 <td>
-    <form method="POST" action="{{ url_for('delete_student', student_id=s.student_id) }}">
-        <button type="submit" class="btn danger">Delete</button>
+    <form method="POST" action="{{ url_for('delete_student', student_id=s.student_id) }}" onsubmit="return confirm('Are you sure you want to delete this student?');">
+        <button type="submit" class="btn danger sm">Delete</button>
     </form>
 </td>
 </tr>

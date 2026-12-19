@@ -135,9 +135,13 @@ def dashboard():
     if grand:
         p = round(100 * totals["Present"] / grand)
         l = round(100 * totals["Late"] / grand)
-        donut.update(present=p, late=l, absent=max(0, 100 - p - l), rate=p)
+        attended_total = totals["Present"] + (totals["Late"] if features.LATE_COUNTS_AS_PRESENT else 0)
+        rate = round(100 * attended_total / grand)
+        donut.update(present=p, late=l, absent=max(0, 100 - p - l), rate=rate,
+                     label="attended" if features.LATE_COUNTS_AS_PRESENT else "present")
     return render_template("dashboard.html", stats=stats, recent=recent, week=week, totals=totals,
-                           donut=donut, class_bars=extras["class_bars"], trend=extras["trend"])
+                           donut=donut, class_bars=extras["class_bars"], trend=extras["trend"],
+                           today=date.today().strftime("%a, %d %b %Y"))
 
 @app.route("/students", methods=["GET", "POST"])
 @admin_required
@@ -153,7 +157,10 @@ def students():
         p_email = request.form.get("parent_email", "").strip().lower() or None
         if not reg or not name:
             flash("Registration number and student name are required.", "warning")
+        elif semester is not None and not (1 <= semester <= 12):
+            flash("Semester must be between 1 and 12.", "warning")
         else:
+            db = cur = None
             try:
                 db = get_db()
                 cur = db.cursor()
@@ -163,12 +170,17 @@ def students():
                     VALUES (%s,%s,%s,%s,%s,%s,%s,%s)""",
                     (reg, name, email, department, semester, p_name, p_phone, p_email))
                 db.commit()
-                cur.close()
-                db.close()
                 flash("Student added successfully.", "success")
                 return redirect(url_for("students"))
             except Error as e:
+                if db:
+                    db.rollback()
                 flash(f"Could not add student: {e}", "danger")
+            finally:
+                if cur:
+                    cur.close()
+                if db:
+                    db.close()
     db = get_db()
     cur = db.cursor(dictionary=True)
     cur.execute("SELECT * FROM students ORDER BY student_id DESC")
@@ -243,18 +255,24 @@ def teachers():
         if not emp or not name:
             flash("Employee number and teacher name are required.", "warning")
         else:
+            db = cur = None
             try:
                 db = get_db()
                 cur = db.cursor()
                 cur.execute("INSERT INTO teachers (employee_no, full_name, email, department) VALUES (%s,%s,%s,%s)",
                             (emp, name, email, dept))
                 db.commit()
-                cur.close()
-                db.close()
                 flash("Teacher added successfully.", "success")
                 return redirect(url_for("teachers"))
             except Error as e:
+                if db:
+                    db.rollback()
                 flash(f"Could not add teacher: {e}", "danger")
+            finally:
+                if cur:
+                    cur.close()
+                if db:
+                    db.close()
     db = get_db()
     cur = db.cursor(dictionary=True)
     cur.execute("SELECT * FROM teachers ORDER BY teacher_id DESC")
@@ -270,18 +288,29 @@ def courses():
         code = request.form.get("course_code", "").strip()
         name = request.form.get("course_name", "").strip()
         hours = request.form.get("credit_hours", 3, type=int)
-        try:
-            db = get_db()
-            cur = db.cursor()
-            cur.execute("INSERT INTO courses (course_code, course_name, credit_hours) VALUES (%s,%s,%s)",
-                        (code, name, hours))
-            db.commit()
-            cur.close()
-            db.close()
-            flash("Course added successfully.", "success")
-            return redirect(url_for("courses"))
-        except Error as e:
-            flash(f"Could not add course: {e}", "danger")
+        if not code or not name:
+            flash("Course code and course name are required.", "warning")
+        elif hours is None or not (1 <= hours <= 6):
+            flash("Credit hours must be between 1 and 6.", "warning")
+        else:
+            db = cur = None
+            try:
+                db = get_db()
+                cur = db.cursor()
+                cur.execute("INSERT INTO courses (course_code, course_name, credit_hours) VALUES (%s,%s,%s)",
+                            (code, name, hours))
+                db.commit()
+                flash("Course added successfully.", "success")
+                return redirect(url_for("courses"))
+            except Error as e:
+                if db:
+                    db.rollback()
+                flash(f"Could not add course: {e}", "danger")
+            finally:
+                if cur:
+                    cur.close()
+                if db:
+                    db.close()
     db = get_db()
     cur = db.cursor(dictionary=True)
     cur.execute("SELECT * FROM courses ORDER BY course_id DESC")
@@ -329,28 +358,40 @@ def delete_course(course_id):
 @admin_required
 def classes():
     if request.method == "POST":
-        try:
-            db = get_db()
-            cur = db.cursor()
-            cur.execute("""INSERT INTO classes (class_name, section, academic_year, course_id, teacher_id)
-                           VALUES (%s,%s,%s,%s,%s)""",
-                        (request.form["class_name"], request.form.get("section"),
-                         request.form.get("academic_year"), request.form["course_id"],
-                         request.form["teacher_id"]))
-            db.commit()
-            cur.close()
-            db.close()
-            flash("Class created successfully.", "success")
-            return redirect(url_for("classes"))
-        except Error as e:
-            flash(f"Could not create class: {e}", "danger")
+        class_name = request.form.get("class_name", "").strip()
+        section = request.form.get("section", "").strip() or None
+        academic_year = request.form.get("academic_year", "").strip() or None
+        course_id = request.form.get("course_id", type=int)
+        teacher_id = request.form.get("teacher_id", type=int)
+        if not class_name or not course_id or not teacher_id:
+            flash("Class name, course, and teacher are required.", "warning")
+        else:
+            db = cur = None
+            try:
+                db = get_db()
+                cur = db.cursor()
+                cur.execute("""INSERT INTO classes (class_name, section, academic_year, course_id, teacher_id)
+                               VALUES (%s,%s,%s,%s,%s)""",
+                            (class_name, section, academic_year, course_id, teacher_id))
+                db.commit()
+                flash("Class created successfully.", "success")
+                return redirect(url_for("classes"))
+            except Error as e:
+                if db:
+                    db.rollback()
+                flash(f"Could not create class: {e}", "danger")
+            finally:
+                if cur:
+                    cur.close()
+                if db:
+                    db.close()
     db = get_db()
     cur = db.cursor(dictionary=True)
     cur.execute("""SELECT cl.*, c.course_name, t.full_name AS teacher_name
                    FROM classes cl JOIN courses c ON cl.course_id=c.course_id
                    JOIN teachers t ON cl.teacher_id=t.teacher_id ORDER BY cl.class_id DESC""")
     rows = cur.fetchall()
-    cur.execute("SELECT course_id, course_name FROM courses ORDER BY course_name")
+    cur.execute("SELECT course_id, course_code, course_name FROM courses ORDER BY course_name")
     courses_list = cur.fetchall()
     cur.execute("SELECT teacher_id, full_name FROM teachers ORDER BY full_name")
     teachers_list = cur.fetchall()
@@ -389,18 +430,29 @@ def edit_class(class_id):
 @admin_required
 def enrollments():
     if request.method == "POST":
-        try:
-            db = get_db()
-            cur = db.cursor()
-            cur.execute("INSERT INTO enrollments (student_id, class_id, enrollment_date) VALUES (%s,%s,%s)",
-                        (request.form["student_id"], request.form["class_id"], date.today()))
-            db.commit()
-            cur.close()
-            db.close()
-            flash("Student enrolled successfully.", "success")
-            return redirect(url_for("enrollments"))
-        except Error as e:
-            flash(f"Could not enroll student: {e}", "danger")
+        student_id = request.form.get("student_id", type=int)
+        class_id = request.form.get("class_id", type=int)
+        if not student_id or not class_id:
+            flash("Please select both a student and a class.", "warning")
+        else:
+            db = cur = None
+            try:
+                db = get_db()
+                cur = db.cursor()
+                cur.execute("INSERT INTO enrollments (student_id, class_id, enrollment_date) VALUES (%s,%s,%s)",
+                            (student_id, class_id, date.today()))
+                db.commit()
+                flash("Student enrolled successfully.", "success")
+                return redirect(url_for("enrollments"))
+            except Error as e:
+                if db:
+                    db.rollback()
+                flash(f"Could not enroll student: {e}", "danger")
+            finally:
+                if cur:
+                    cur.close()
+                if db:
+                    db.close()
     db = get_db()
     cur = db.cursor(dictionary=True)
     cur.execute("""SELECT e.enrollment_id, s.full_name AS student_name, s.registration_no,
@@ -588,12 +640,13 @@ def api_attendance():
         if not isinstance(items, list) or not items:
             return jsonify({"success": False, "error": "Send a non-empty records array."}), 400
         attendance_date = data.get("attendance_date") or str(date.today())
+        db = cur = None
         try:
             # Validate the date before writing records.
             date.fromisoformat(attendance_date)
             for item in items:
-                if not isinstance(item, dict) or not item.get("enrollment_id") or item.get("status") not in ("Present", "Absent", "Late"):
-                    return jsonify({"success": False, "error": "Each record needs enrollment_id and status: Present, Absent, or Late."}), 400
+                if not isinstance(item, dict) or not item.get("enrollment_id") or item.get("status") not in ("Present", "Absent", "Late", "Excused"):
+                    return jsonify({"success": False, "error": "Each record needs enrollment_id and status: Present, Absent, Late, or Excused."}), 400
             db = get_db()
             cur = db.cursor()
             for item in items:
@@ -602,16 +655,18 @@ def api_attendance():
                                ON DUPLICATE KEY UPDATE status=VALUES(status), marked_by=VALUES(marked_by)""",
                             (item["enrollment_id"], attendance_date, item["status"], session["user_id"]))
             db.commit()
-            cur.close()
-            db.close()
             return jsonify({"success": True, "message": "Attendance saved.", "saved_records": len(items), "attendance_date": attendance_date})
         except ValueError:
             return jsonify({"success": False, "error": "attendance_date must use YYYY-MM-DD format."}), 400
         except Error:
-            db.rollback()
-            cur.close()
-            db.close()
+            if db:
+                db.rollback()
             return jsonify({"success": False, "error": "Could not save attendance. Check enrollment IDs and database constraints."}), 400
+        finally:
+            if cur:
+                cur.close()
+            if db:
+                db.close()
 
     class_id = request.args.get("class_id", type=int)
     on_date = request.args.get("date")
