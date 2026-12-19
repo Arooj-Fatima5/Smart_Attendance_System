@@ -169,6 +169,7 @@ def students():
                      parent_name, parent_phone, parent_email)
                     VALUES (%s,%s,%s,%s,%s,%s,%s,%s)""",
                     (reg, name, email, department, semester, p_name, p_phone, p_email))
+                audit(cur, "STUDENT_ADDED", f"{reg} - {name}")
                 db.commit()
                 flash("Student added successfully.", "success")
                 return redirect(url_for("students"))
@@ -231,6 +232,7 @@ def delete_student(student_id):
                     "DELETE FROM students WHERE student_id=%s",
                     (student_id,)
                 )
+                audit(cur, "STUDENT_DELETED", f"student #{student_id}")
                 db.commit()
                 flash("Student deleted successfully.", "success")
 
@@ -261,6 +263,7 @@ def teachers():
                 cur = db.cursor()
                 cur.execute("INSERT INTO teachers (employee_no, full_name, email, department) VALUES (%s,%s,%s,%s)",
                             (emp, name, email, dept))
+                audit(cur, "TEACHER_ADDED", f"{emp} - {name}")
                 db.commit()
                 flash("Teacher added successfully.", "success")
                 return redirect(url_for("teachers"))
@@ -299,6 +302,7 @@ def courses():
                 cur = db.cursor()
                 cur.execute("INSERT INTO courses (course_code, course_name, credit_hours) VALUES (%s,%s,%s)",
                             (code, name, hours))
+                audit(cur, "COURSE_ADDED", f"{code} - {name}")
                 db.commit()
                 flash("Course added successfully.", "success")
                 return redirect(url_for("courses"))
@@ -340,6 +344,7 @@ def delete_course(course_id):
                 "DELETE FROM courses WHERE course_id=%s",
                 (course_id,)
             )
+            audit(cur, "COURSE_DELETED", f"course #{course_id}")
             db.commit()
             flash("Course deleted successfully.", "success")
 
@@ -373,6 +378,7 @@ def classes():
                 cur.execute("""INSERT INTO classes (class_name, section, academic_year, course_id, teacher_id)
                                VALUES (%s,%s,%s,%s,%s)""",
                             (class_name, section, academic_year, course_id, teacher_id))
+                audit(cur, "CLASS_CREATED", f"{class_name} {section or ''}".strip())
                 db.commit()
                 flash("Class created successfully.", "success")
                 return redirect(url_for("classes"))
@@ -412,6 +418,7 @@ def edit_class(class_id):
             "UPDATE classes SET section=%s WHERE class_id=%s",
             (new_section, class_id)
         )
+        audit(cur, "CLASS_UPDATED", f"class #{class_id} section -> '{new_section}'")
         db.commit()
         flash("Class section updated successfully.", "success")
 
@@ -441,6 +448,7 @@ def enrollments():
                 cur = db.cursor()
                 cur.execute("INSERT INTO enrollments (student_id, class_id, enrollment_date) VALUES (%s,%s,%s)",
                             (student_id, class_id, date.today()))
+                audit(cur, "STUDENT_ENROLLED", f"student #{student_id} -> class #{class_id}")
                 db.commit()
                 flash("Student enrolled successfully.", "success")
                 return redirect(url_for("enrollments"))
@@ -611,6 +619,7 @@ def api_students():
                            VALUES (%s,%s,%s,%s,%s)""",
                         (reg, name, data.get("email") or None, data.get("department") or None, data.get("semester")))
             new_id = cur.lastrowid
+            audit(cur, "API_STUDENT_CREATED", f"{reg} - {name} (id #{new_id})")
             db.commit()
             cur.close()
             db.close()
@@ -654,6 +663,7 @@ def api_attendance():
                                VALUES (%s,%s,%s,%s)
                                ON DUPLICATE KEY UPDATE status=VALUES(status), marked_by=VALUES(marked_by)""",
                             (item["enrollment_id"], attendance_date, item["status"], session["user_id"]))
+            audit(cur, "API_ATTENDANCE_SAVED", f"{len(items)} record(s) for {attendance_date}")
             db.commit()
             return jsonify({"success": True, "message": "Attendance saved.", "saved_records": len(items), "attendance_date": attendance_date})
         except ValueError:

@@ -9,14 +9,14 @@
 </div>
 <div class="table-card"><div class="table-wrap"><table><thead><tr><th>Method</th><th>Endpoint</th><th>Purpose</th><th>Access</th></tr></thead><tbody>
 <tr><td><span class="status present">GET</span></td><td><code>/api/health</code></td><td>Check app/database status</td><td>Public status only</td></tr>
-<tr><td><span class="status present">GET</span></td><td><code>/api/overview</code></td><td>Dashboard summary numbers</td><td>Login required</td></tr>
-<tr><td><span class="status present">GET</span></td><td><code>/api/students</code></td><td>Get student records</td><td>Login required</td></tr>
+<tr><td><span class="status present">GET</span></td><td><code>/api/overview</code></td><td>Dashboard summary numbers</td><td>Staff login required</td></tr>
+<tr><td><span class="status present">GET</span></td><td><code>/api/students</code></td><td>Get student records</td><td>Staff login required</td></tr>
 <tr><td><span class="status absent">POST</span></td><td><code>/api/students</code></td><td>Add a student</td><td>Admin only</td></tr>
-<tr><td><span class="status present">GET</span></td><td><code>/api/attendance</code></td><td>Get attendance; optional <code>?class_id=1&amp;date=YYYY-MM-DD</code></td><td>Login required</td></tr>
+<tr><td><span class="status present">GET</span></td><td><code>/api/attendance</code></td><td>Get attendance; optional <code>?class_id=1&amp;date=YYYY-MM-DD</code></td><td>Staff login required</td></tr>
 <tr><td><span class="status absent">POST</span></td><td><code>/api/attendance</code></td><td>Save attendance records</td><td>Admin/Teacher role</td></tr>
-<tr><td><span class="status present">GET</span></td><td><code>/api/reports</code></td><td>Attendance totals and percentages</td><td>Login required</td></tr>
+<tr><td><span class="status present">GET</span></td><td><code>/api/reports</code></td><td>Attendance totals and percentages</td><td>Staff login required</td></tr>
 </tbody></table></div></div>
-<div class="section-heading"><div><h3>Example JSON request</h3><p class="muted">For POST /api/students, send this JSON body after logging in as admin.</p></div></div>
+<div class="section-heading"><div><h3>Example JSON request · POST /api/students</h3><p class="muted">Send this JSON body after logging in as admin.</p></div></div>
 <div class="table-card" style="padding:20px"><pre style="white-space:pre-wrap;overflow-wrap:anywhere">{
   "registration_no": "STU-001",
   "full_name": "Ali Khan",
@@ -24,5 +24,14 @@
   "department": "Computer Science",
   "semester": 3
 }</pre><p class="muted">The API returns JSON with <code>success</code>, a message or error, and the requested data.</p></div>
+<div class="section-heading"><div><h3>Example JSON request · POST /api/attendance</h3><p class="muted">Send this JSON body as admin or teacher. Allowed statuses: <code>Present</code>, <code>Absent</code>, <code>Late</code>, <code>Excused</code>.</p></div></div>
+<div class="table-card" style="padding:20px"><pre style="white-space:pre-wrap;overflow-wrap:anywhere">{
+  "attendance_date": "2026-12-19",
+  "records": [
+    { "enrollment_id": 1, "status": "Present" },
+    { "enrollment_id": 2, "status": "Late" },
+    { "enrollment_id": 3, "status": "Excused" }
+  ]
+}</pre><p class="muted">Returns <code>success</code>, <code>saved_records</code>, and <code>attendance_date</code>.</p></div>
 <div class="alert warning">This is a local educational API. Keep your login session private. Before public deployment, add HTTPS, CSRF protection for cookie-based POST requests, rate limiting, stricter role permissions, and production configuration.</div>
 {% endblock %}
