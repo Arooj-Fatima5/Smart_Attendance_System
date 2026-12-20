@@ -729,7 +729,7 @@ def api_reports():
         return jsonify({"success": False, "error": "Could not generate reports."}), 500
 
 @app.get("/api-docs")
-@login_required
+@staff_required
 def api_docs():
     return render_template("api_docs.html")
 

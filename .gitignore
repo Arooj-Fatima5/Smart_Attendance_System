@@ -10,3 +10,7 @@ SRS_COMPLETE_PACKAGE.md
 seed_demo.py
 build_srs_docx.py
 srs_diagrams/
+srs_screenshots/
+
+*.tmp
+~*
